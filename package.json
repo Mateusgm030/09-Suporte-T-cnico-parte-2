@@ -1,0 +1,29 @@
+{
+  "name": "suporte-tecnico-nexus",
+  "version": "1.0.0",
+  "description": "Sistema de Suporte Técnico Integrado com Autenticação RBAC, Gestão de Chamados e Integração Supabase",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mateusgm030/09-Suporte-T-cnico.git"
+  },
+  "keywords": [
+    "helpdesk",
+    "suporte-tecnico",
+    "tickets",
+    "dashboard",
+    "supabase",
+    "rbac",
+    "vanilla-js"
+  ],
+  "author": "Mateusgm030",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Mateusgm030/09-Suporte-T-cnico/issues"
+  },
+  "homepage": "https://github.com/Mateusgm030/09-Suporte-T-cnico#readme"
+}

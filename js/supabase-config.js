@@ -1,8 +1,4 @@
-/**
- * Módulo de Integração com Supabase REST API
- * Gerencia persistência remota para usuários, categorias, status, chamados e configurações do sistema.
- */
-
+(function () {
 const SUPABASE_URL = "https://cwgzwzlntaevpjtcrdgy.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3Z3p3emxudGFldnBqdGNyZGd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2MjM5NzcsImV4cCI6MjEwMjE5OTk3N30.2RSnZdPUFyb5lHhjQLGuEdAo2EjEN2_OswvSQzVkdI8";
 
@@ -13,7 +9,7 @@ const headers = {
   "Prefer": "return=representation"
 };
 
-export const SupabaseDB = {
+window.SupabaseDB = {
   /**
    * Métodos para a Tabela de Usuários (users_app)
    */
@@ -257,3 +253,4 @@ export const SupabaseDB = {
     }
   }
 };
+})();

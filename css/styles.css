@@ -222,14 +222,14 @@ a {
   left: 0;
   bottom: 0;
   width: var(--sidebar-width);
-  background-color: var(--surface-container-lowest);
-  border-right: 1px solid var(--outline-variant);
+  background-color: #0f172a;
+  border-right: 1px solid #1e293b;
   display: flex;
   flex-direction: column;
   padding: 1.25rem 1rem 1rem 1rem;
   z-index: 100;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 }
 
 .sidebar-header {
@@ -237,21 +237,22 @@ a {
   align-items: center;
   gap: 0.75rem;
   padding: 0 0.25rem 1.25rem 0.25rem;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   margin-bottom: 1rem;
 }
 
 .brand-icon {
   width: 42px;
   height: 42px;
-  background-color: var(--secondary);
-  color: var(--on-secondary);
+  background-color: var(--secondary-light);
+  color: #ffffff;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
 }
 
 .brand-logo-img {
@@ -263,13 +264,13 @@ a {
 .brand-info h1 {
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--on-surface);
+  color: #ffffff;
   line-height: 1.2;
 }
 
 .brand-info p {
   font-size: 0.75rem;
-  color: var(--on-surface-variant);
+  color: #94a3b8;
 }
 
 .sidebar-nav {
@@ -280,72 +281,102 @@ a {
   overflow-y: auto;
 }
 
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
 .nav-item {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   border-radius: var(--radius-md);
-  color: var(--on-surface-variant);
+  color: #ffffff;
   font-size: 0.875rem;
   font-weight: 600;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.nav-item .material-symbols-outlined {
+  color: #ffffff;
+  font-size: 22px;
+}
+
 .nav-item:hover {
-  background-color: var(--border-subtle);
-  color: var(--secondary);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.nav-item:hover .material-symbols-outlined {
+  color: #ffffff;
 }
 
 .nav-item.active {
-  background-color: #eff6ff;
-  color: var(--secondary);
-  border-left: 4px solid var(--secondary);
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.28) 0%, rgba(255, 255, 255, 0.08) 100%);
+  color: #ffffff;
+  border-left: 4px solid #3b82f6;
   padding-left: calc(1rem - 4px);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.nav-item.active .material-symbols-outlined {
+  color: #93c5fd;
 }
 
 /* Sidebar Bottom User Profile Box */
 .sidebar-user-box {
   margin-top: auto;
-  padding: 0.85rem 0.75rem;
-  background-color: var(--border-subtle);
+  padding: 1rem 0.75rem;
+  background-color: rgba(255, 255, 255, 0.05);
   border-radius: var(--radius-lg);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--outline-variant);
+  text-align: center;
+  gap: 0.625rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .sidebar-avatar-round {
-  width: 42px;
-  height: 42px;
+  width: 58px;
+  height: 58px;
   border-radius: var(--radius-full);
   object-fit: cover;
-  border: 2px solid #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
   flex-shrink: 0;
 }
 
 .sidebar-user-details {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  width: 100%;
   overflow: hidden;
 }
 
 .sidebar-user-name {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: var(--on-surface);
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .sidebar-user-role {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: var(--secondary);
+  color: #93c5fd;
 }
 
 /* Primary Action Button */

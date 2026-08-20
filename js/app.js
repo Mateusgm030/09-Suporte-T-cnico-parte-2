@@ -1,9 +1,9 @@
 /**
  * Nexus Operacional - Módulo Principal do Aplicativo
- * Integração Supabase REST, Autenticação RBAC, Gestão de Chamados e Design System
  */
 
-import { SupabaseDB } from './supabase-config.js';
+(function () {
+// SupabaseDB disponível globalmente via js/supabase-config.js
 
 // Estado Global da Aplicação
 const state = {
@@ -26,7 +26,7 @@ const state = {
 
 // Dados Padrão de Fallback (Caso Supabase esteja inicializando)
 const FALLBACK_USERS = [
-  { id: 'usr-admin', username: 'admin', password: 'admin', name: 'Administrador Master', role: 'Administrador', email: 'admin@nexus.com', phone: '(11) 99999-0001', avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80' },
+  { id: 'usr-admin', username: 'admin', password: 'admin', name: 'Administrador Master', role: 'Administrador', email: 'admin@nexus.com', phone: '(11) 99999-0001', avatar_url: 'assets/avatar-suporte.png' },
   { id: 'usr-tec1', username: 'tec_carlos', password: '123', name: 'Carlos Eduardo', role: 'Técnico', email: 'carlos@nexus.com', phone: '(11) 99999-0002', avatar_url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80' },
   { id: 'usr-cli1', username: 'cliente_ana', password: '123', name: 'Ana Paula (Gerência)', role: 'Cliente', email: 'ana@nexus.com', phone: '(11) 99999-0004', avatar_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80' }
 ];
@@ -77,17 +77,68 @@ async function loadInitialData() {
 }
 
 /**
- * Verifica sessão do usuário logado (Bypassed temporariamente)
+ * Verifica sessão do usuário logado
  */
 function checkSession() {
-  // Garantir que o usuário inicial seja o Administrador por padrão
-  const adminUser = state.users.find(u => u.username === 'admin') || FALLBACK_USERS[0];
-  state.currentUser = adminUser;
-  localStorage.setItem('nexus_session_user', JSON.stringify(adminUser));
+  const savedUser = localStorage.getItem('nexus_session_user');
+  if (savedUser) {
+    try {
+      const parsed = JSON.parse(savedUser);
+      const matched = state.users.find(u => u.username === parsed.username);
+      if (matched) {
+        state.currentUser = matched;
+        showAppScreen();
+        return;
+      }
+    } catch (e) {
+      console.error('Erro ao ler sessão salva', e);
+    }
+  }
 
+  showLoginScreen();
+}
+
+/**
+ * Realiza autenticação do usuário
+ */
+async function handleLogin(username, password) {
+  const errorBox = document.getElementById('login-error');
+  const errorMsg = document.getElementById('login-error-msg');
+  if (errorBox) errorBox.classList.add('hidden');
+
+  const foundUser = state.users.find(
+    u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+  );
+
+  if (!foundUser) {
+    if (errorBox && errorMsg) {
+      errorMsg.textContent = 'Usuário ou senha incorretos.';
+      errorBox.classList.remove('hidden');
+    }
+    return;
+  }
+
+  state.currentUser = foundUser;
+  localStorage.setItem('nexus_session_user', JSON.stringify(foundUser));
   showAppScreen();
 }
 
+/**
+ * Encerra a sessão do usuário (Logout)
+ */
+function handleLogout() {
+  state.currentUser = null;
+  localStorage.removeItem('nexus_session_user');
+  
+  const userInput = document.getElementById('login-username');
+  const passInput = document.getElementById('login-password');
+  const errorBox = document.getElementById('login-error');
+  if (userInput) userInput.value = '';
+  if (passInput) passInput.value = '';
+  if (errorBox) errorBox.classList.add('hidden');
+
+  showLoginScreen();
+}
 
 /**
  * Exibe Tela de Login
@@ -243,6 +294,28 @@ function setupEventListeners() {
       if (reqInput && state.currentUser) reqInput.value = state.currentUser.name;
     });
   });
+
+  // Upload local de foto de perfil
+  const btnTriggerUpload = document.getElementById('btn-trigger-avatar-upload');
+  const profileFileInput = document.getElementById('profile-file-input');
+  const profileAvatarPreview = document.getElementById('profile-avatar-preview');
+  const profileInputAvatar = document.getElementById('profile-input-avatar');
+
+  if (btnTriggerUpload && profileFileInput) {
+    btnTriggerUpload.addEventListener('click', () => profileFileInput.click());
+    profileFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      // Converte para Base64 e atualiza preview instantaneamente
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const base64 = ev.target.result;
+        if (profileAvatarPreview) profileAvatarPreview.src = base64;
+        if (profileInputAvatar) profileInputAvatar.value = base64;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   // Fechar Modais (Botões .btn-close-modal)
   const btnsCloseModal = document.querySelectorAll('.btn-close-modal');
@@ -974,31 +1047,88 @@ window.nexusShowDetails = function(ticketId) {
   const ticket = state.tickets.find(t => t.id === ticketId);
   if (!ticket) return;
 
-            <div>
-              <div style="font-size: 0.75rem; color: var(--outline);">Data de Fechamento</div>
-              <strong>${formatDate(ticket.closed_at)}</strong>
-            </div>
-          ` : ''}
-          <div>
-            <div style="font-size: 0.75rem; color: var(--outline);">Técnico Atribuído</div>
-            <strong>${escapeHtml(ticket.assigned_to || 'Nenhum')}</strong>
+  // Preenche cabeçalho
+  const elId = document.getElementById('detail-ticket-id');
+  const elSubject = document.getElementById('detail-ticket-subject');
+  if (elId) elId.textContent = '#' + ticket.id;
+  if (elSubject) elSubject.textContent = ticket.subject || ticket.title || '';
+
+  // Preenche descrição
+  const elDesc = document.getElementById('detail-ticket-desc');
+  if (elDesc) elDesc.textContent = ticket.description || 'Sem descrição adicional.';
+
+  // Preenche resolução
+  const elResBox = document.getElementById('detail-resolution-box');
+  const elNotes = document.getElementById('detail-ticket-notes');
+  if (ticket.resolution_notes) {
+    if (elResBox) elResBox.classList.remove('hidden');
+    if (elNotes) elNotes.textContent = ticket.resolution_notes;
+  } else {
+    if (elResBox) elResBox.classList.add('hidden');
+  }
+
+  // Preenche metadados da coluna lateral
+  const elStatus = document.getElementById('detail-meta-status');
+  if (elStatus) {
+    elStatus.textContent = ticket.status || 'Pendente';
+    elStatus.className = 'badge-status ' + (ticket.status_class || 'status-pendente');
+  }
+
+  const elRequester = document.getElementById('detail-meta-requester');
+  if (elRequester) elRequester.textContent = ticket.requester || '-';
+
+  const elCategory = document.getElementById('detail-meta-category');
+  if (elCategory) {
+    elCategory.textContent = ticket.category || '-';
+    elCategory.className = 'badge-category ' + (ticket.category_class || '');
+  }
+
+  const elPriority = document.getElementById('detail-meta-priority');
+  if (elPriority) elPriority.innerHTML = `<span class="dot ${ticket.priority_dot || 'dot-media'}"></span><span>${ticket.priority || 'Média'}</span>`;
+
+  const elAssigned = document.getElementById('detail-meta-assigned');
+  if (elAssigned) elAssigned.textContent = ticket.assigned_to || 'Nenhum';
+
+  const elCreated = document.getElementById('detail-meta-created');
+  if (elCreated) elCreated.textContent = formatDate(ticket.created_at);
+
+  const elClosed = document.getElementById('detail-meta-closed');
+  if (elClosed) elClosed.textContent = ticket.closed_at ? formatDate(ticket.closed_at) : '-';
+
+  // Renderiza timeline
+  const elTimeline = document.getElementById('detail-timeline-list');
+  if (elTimeline) {
+    const events = ticket.timeline || [];
+    if (events.length === 0) {
+      elTimeline.innerHTML = '<p style="font-size:0.85rem; color:var(--outline);">Nenhum histórico registrado.</p>';
+    } else {
+      elTimeline.innerHTML = events.map(ev => `
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <p class="timeline-event">${escapeHtml(ev.event || '')}</p>
+            <span class="timeline-date">${formatDate(ev.date)}</span>
           </div>
         </div>
-        <div style="margin-top: 1rem; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
-          <div style="font-size: 0.75rem; color: var(--outline); margin-bottom: 0.25rem;">Descrição do Problema</div>
-          <p style="font-size: 0.9rem; line-height: 1.5;">${escapeHtml(ticket.description || 'Sem descrição adicional.')}</p>
-        </div>
-        ${ticket.resolution_notes ? `
-          <div style="margin-top: 0.5rem; background-color: var(--border-subtle); padding: 0.75rem; border-radius: var(--radius-md);">
-            <div style="font-size: 0.75rem; color: var(--secondary); font-weight: 700; margin-bottom: 0.25rem;">Ações Técnicas / Resolução</div>
-            <p style="font-size: 0.85rem;">${escapeHtml(ticket.resolution_notes)}</p>
-          </div>
-        ` : ''}
-      </div>
+      `).join('');
+    }
+  }
+
+  // Botões de ação no cabeçalho
+  const elActions = document.getElementById('detail-header-actions');
+  if (elActions && state.currentUser && state.currentUser.role !== 'Cliente') {
+    elActions.innerHTML = `
+      <button class="btn-primary" onclick="nexusEditTicket('${ticket.id}')">
+        <span class="material-symbols-outlined">edit</span>
+        <span>Editar Chamado</span>
+      </button>
     `;
   }
-  openModal('modal-detalhes');
+
+  // Navega para a view de detalhe
+  switchView('ticket-detail');
 };
+
 
 /**
  * Exclusão de Chamado Único (Admin)
@@ -1364,3 +1494,5 @@ function escapeHtml(str) {
   if (!str) return '';
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
 }
+
+})(); // fim IIFE
