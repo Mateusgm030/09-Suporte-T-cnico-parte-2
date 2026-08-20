@@ -77,26 +77,17 @@ async function loadInitialData() {
 }
 
 /**
- * Verifica sessão do usuário logado
+ * Verifica sessão do usuário logado (Bypassed temporariamente)
  */
 function checkSession() {
-  const savedUserJson = localStorage.getItem('nexus_session_user');
-  if (savedUserJson) {
-    try {
-      const sessionUser = JSON.parse(savedUserJson);
-      const match = state.users.find(u => u.username === sessionUser.username);
-      state.currentUser = match || sessionUser;
-    } catch (e) {
-      state.currentUser = null;
-    }
-  }
+  // Garantir que o usuário inicial seja o Administrador por padrão
+  const adminUser = state.users.find(u => u.username === 'admin') || FALLBACK_USERS[0];
+  state.currentUser = adminUser;
+  localStorage.setItem('nexus_session_user', JSON.stringify(adminUser));
 
-  if (state.currentUser) {
-    showAppScreen();
-  } else {
-    showLoginScreen();
-  }
+  showAppScreen();
 }
+
 
 /**
  * Exibe Tela de Login
