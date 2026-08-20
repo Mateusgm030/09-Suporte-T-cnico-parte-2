@@ -623,6 +623,91 @@
               </button>
             </div>
           </div>
+        <!-- VISÃO 5: Página Dedicada do Ticket (#view-ticket-detail) -->
+        <section id="view-ticket-detail" class="view-section hidden">
+          <div class="page-header">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <button id="btn-back-to-queue" class="btn-secondary">
+                <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
+                <span>Voltar para a Fila</span>
+              </button>
+              <div>
+                <h2 id="detail-ticket-id" class="page-title" style="color: var(--secondary);">#TK-0000</h2>
+                <p id="detail-ticket-subject" class="page-subtitle">Assunto do Chamado</p>
+              </div>
+            </div>
+            <div id="detail-header-actions" style="display: flex; gap: 0.75rem;">
+              <!-- Botões de ação rápida -->
+            </div>
+          </div>
+
+          <div class="ticket-detail-grid">
+            <!-- Coluna Principal: Conteúdo & Histórico -->
+            <div class="ticket-main-card">
+              <div>
+                <h3 style="font-size: 1rem; font-weight: 700; color: var(--on-surface); margin-bottom: 0.5rem;">Descrição da Ocorrência</h3>
+                <p id="detail-ticket-desc" style="font-size: 0.95rem; line-height: 1.6; color: var(--on-surface-variant); background-color: var(--border-subtle); padding: 1rem; border-radius: var(--radius-md);">
+                  Descrição detalhada do chamado...
+                </p>
+              </div>
+
+              <div id="detail-resolution-box" class="hidden" style="background-color: #eff6ff; border-left: 4px solid var(--secondary); padding: 1rem; border-radius: var(--radius-md);">
+                <h4 style="font-size: 0.85rem; font-weight: 700; color: var(--secondary); margin-bottom: 0.25rem;">Parecer Técnico / Resolução</h4>
+                <p id="detail-ticket-notes" style="font-size: 0.9rem; color: var(--on-surface);">Ações executadas...</p>
+              </div>
+
+              <!-- Histórico e Linha do Tempo -->
+              <div style="border-top: 1px solid var(--border-subtle); padding-top: 1.25rem; margin-top: 0.5rem;">
+                <h3 style="font-size: 1rem; font-weight: 700; color: var(--on-surface); margin-bottom: 0.75rem;">Histórico &amp; Linha do Tempo</h3>
+                <div id="detail-timeline-list" class="timeline-list">
+                  <!-- Renderizado via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Coluna Lateral: Metadados do Ticket -->
+            <div class="ticket-meta-card">
+              <h3 style="font-size: 1rem; font-weight: 700; color: var(--on-surface); margin-bottom: 0.5rem;">Informações Gerais</h3>
+
+              <div class="meta-row">
+                <span class="meta-label">Status Atual</span>
+                <span id="detail-meta-status" class="badge-status status-progresso" style="align-self: flex-start;">Em Progresso</span>
+              </div>
+
+              <div class="meta-row">
+                <span class="meta-label">Solicitante</span>
+                <span id="detail-meta-requester" class="meta-value">Ana Paula</span>
+              </div>
+
+              <div class="meta-row">
+                <span class="meta-label">Categoria</span>
+                <span id="detail-meta-category" class="badge-category cat-ti" style="align-self: flex-start;">Informática/TI</span>
+              </div>
+
+              <div class="meta-row">
+                <span class="meta-label">Prioridade</span>
+                <div id="detail-meta-priority" class="priority-indicator">
+                  <span class="dot dot-media"></span>
+                  <span>Média</span>
+                </div>
+              </div>
+
+              <div class="meta-row">
+                <span class="meta-label">Técnico Atribuído</span>
+                <span id="detail-meta-assigned" class="meta-value">Nenhum</span>
+              </div>
+
+              <div class="meta-row">
+                <span class="meta-label">Data de Abertura (Não editável)</span>
+                <span id="detail-meta-created" class="meta-value">20/08/2026 08:00</span>
+              </div>
+
+              <div class="meta-row">
+                <span class="meta-label">Data de Conclusão (Não editável)</span>
+                <span id="detail-meta-closed" class="meta-value">-</span>
+              </div>
+            </div>
+          </div>
         </section>
 
       </main>

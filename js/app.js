@@ -235,6 +235,14 @@ function setupEventListeners() {
     });
   }
 
+  // Botão Voltar para Fila na página do ticket
+  const btnBackToQueue = document.getElementById('btn-back-to-queue');
+  if (btnBackToQueue) {
+    btnBackToQueue.addEventListener('click', () => {
+      switchView(state.currentUser && state.currentUser.role === 'Cliente' ? 'meus-chamados' : 'visao-geral');
+    });
+  }
+
   // Modais de Abrir Novo Chamado
   const btnsNovo = document.querySelectorAll('.btn-novo-chamado');
   btnsNovo.forEach(btn => {
@@ -969,30 +977,12 @@ async function handleSaveEditedTicket(form) {
 }
 
 /**
- * Visualização de Detalhes do Chamado
+ * Exibe a Página Dedicada do Ticket (#view-ticket-detail)
  */
 window.nexusShowDetails = function(ticketId) {
   const ticket = state.tickets.find(t => t.id === ticketId);
   if (!ticket) return;
 
-  const body = document.getElementById('detalhes-body');
-  if (body) {
-    body.innerHTML = `
-      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <h3 class="ticket-id" style="font-size: 1.25rem;">${ticket.id}</h3>
-          <span class="badge-status ${ticket.status_class || 'status-progresso'}">${escapeHtml(ticket.status)}</span>
-        </div>
-        <h4 style="font-size: 1.1rem; font-weight: 600;">${escapeHtml(ticket.subject)}</h4>
-        <div style="font-size: 0.85rem; color: var(--on-surface-variant);">
-          <strong>Solicitante:</strong> ${escapeHtml(ticket.requester_name)}
-        </div>
-        <div style="display: flex; gap: 1.5rem; margin-top: 0.5rem; font-size: 0.85rem;">
-          <div>
-            <div style="font-size: 0.75rem; color: var(--outline);">Data de Abertura</div>
-            <strong>${formatDate(ticket.created_at)}</strong>
-          </div>
-          ${ticket.closed_at ? `
             <div>
               <div style="font-size: 0.75rem; color: var(--outline);">Data de Fechamento</div>
               <strong>${formatDate(ticket.closed_at)}</strong>
