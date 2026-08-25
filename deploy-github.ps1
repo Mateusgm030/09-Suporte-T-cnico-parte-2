@@ -1,43 +1,56 @@
 # ==============================================================================
-# Script de Publicação Automática para o GitHub (PowerShell)
-# Repositório: https://github.com/Mateusgm030/09-Suporte-T-cnico2.git
+# deploy-github.ps1 — Script de Deploy para GitHub
+# Repositório: https://github.com/Mateusgm030/09-Suporte-T-cnico-parte-2
 # ==============================================================================
 
-Write-Host "Iniciando processo de publicação no GitHub..." -ForegroundColor Cyan
+$REMOTE_URL = "https://github.com/Mateusgm030/09-Suporte-T-cnico-parte-2.git"
+$BRANCH     = "main"
 
-# 1. Configurar remote se ainda não existir
-$remoteUrl = "https://github.com/Mateusgm030/09-Suporte-T-cnico2.git"
-$existingRemote = git remote get-url origin 2>$null
+Write-Host ""
+Write-Host "=================================================" -ForegroundColor Cyan
+Write-Host "   Deploy — Suporte Técnico Nexus · Parte 2     " -ForegroundColor Cyan
+Write-Host "=================================================" -ForegroundColor Cyan
+Write-Host ""
 
-if (-not $existingRemote) {
-    Write-Host "Adicionando remote 'origin': $remoteUrl" -ForegroundColor Yellow
-    git remote add origin $remoteUrl
-} else {
-    Write-Host "Atualizando remote 'origin': $remoteUrl" -ForegroundColor Yellow
-    git remote set-url origin $remoteUrl
+# Verifica se é um repositório git
+if (-not (Test-Path ".git")) {
+    Write-Host "[INIT] Inicializando repositório Git..." -ForegroundColor Yellow
+    git init
+    git branch -M main
 }
 
-# 2. Renomear branch para main
-Write-Host "Definindo branch principal como 'main'..." -ForegroundColor Yellow
-git branch -M main
+# Configura ou atualiza o remote
+$existingRemote = git remote 2>$null
+if ($existingRemote -contains "origin") {
+    Write-Host "[REMOTE] Atualizando URL do origin..." -ForegroundColor Yellow
+    git remote set-url origin $REMOTE_URL
+} else {
+    Write-Host "[REMOTE] Conectando ao repositório remoto..." -ForegroundColor Yellow
+    git remote add origin $REMOTE_URL
+}
 
-# 3. Adicionar arquivos modificados
-Write-Host "Staging dos arquivos..." -ForegroundColor Yellow
+# Solicita mensagem do commit
+Write-Host ""
+$commitMsg = Read-Host "Digite a mensagem do commit (Enter para usar padrao)"
+if ([string]::IsNullOrWhiteSpace($commitMsg)) {
+    $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm"
+    $commitMsg = "chore: deploy automatizado em $timestamp"
+}
+
+# Stage, commit e push
+Write-Host ""
+Write-Host "[GIT] Adicionando arquivos..." -ForegroundColor Green
 git add .
 
-# 4. Criar commit se houver alterações
-$status = git status --porcelain
-if ($status) {
-    Write-Host "Criando commit..." -ForegroundColor Yellow
-    git commit -m "feat: suporte tecnico nexus v1.0 - rbac, notificacoes, central de ajuda e integracao supabase"
-} else {
-    Write-Host "Nenhuma alteração pendente para commit." -ForegroundColor Green
-}
+Write-Host "[GIT] Criando commit: $commitMsg" -ForegroundColor Green
+git commit -m $commitMsg
 
-# 5. Push para o GitHub
-Write-Host "Realizando push para o repositório remoto..." -ForegroundColor Cyan
-git push -u origin main
+Write-Host "[GIT] Enviando para o GitHub..." -ForegroundColor Green
+git push -u origin $BRANCH
 
-Write-Host "`nProjeto publicado com sucesso no GitHub!" -ForegroundColor Green
-Write-Host "Acesse: https://github.com/Mateusgm030/09-Suporte-T-cnico2" -ForegroundColor Cyan
-
+Write-Host ""
+Write-Host "=================================================" -ForegroundColor Green
+Write-Host " SUCESSO! Codigo enviado para o GitHub!          " -ForegroundColor Green
+Write-Host " https://github.com/Mateusgm030/09-Suporte-T-cnico-parte-2" -ForegroundColor Green
+Write-Host "=================================================" -ForegroundColor Green
+Write-Host ""

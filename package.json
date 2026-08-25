@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Mateusgm030/09-Suporte-T-cnico2.git"
+    "url": "git+https://github.com/Mateusgm030/09-Suporte-T-cnico-parte-2.git"
   },
   "keywords": [
     "helpdesk",
@@ -23,7 +23,7 @@
   "author": "Mateusgm030",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/Mateusgm030/09-Suporte-T-cnico2/issues"
+    "url": "https://github.com/Mateusgm030/09-Suporte-T-cnico-parte-2/issues"
   },
-  "homepage": "https://github.com/Mateusgm030/09-Suporte-T-cnico2#readme"
+  "homepage": "https://github.com/Mateusgm030/09-Suporte-T-cnico-parte-2#readme"
 }
