@@ -16,6 +16,7 @@ const state = {
     system_info: { title: "Suporte Integrado", subtitle: "Operações Técnicas", logoUrl: "" },
     help_info: { text: "Atendimento Técnico", email: "suporte@nexus.com", site: "https://nexus.com", phone: "(11) 4004-9000" }
   },
+  notifications: [],
   currentView: 'visao-geral',
   searchQuery: '',
   categoryFilter: 'Todos',
@@ -74,6 +75,8 @@ async function loadInitialData() {
   state.categories = (dbCategories && dbCategories.length > 0) ? dbCategories : FALLBACK_CATEGORIES;
   state.statuses = (dbStatuses && dbStatuses.length > 0) ? dbStatuses : FALLBACK_STATUSES;
   state.tickets = dbTickets || [];
+
+  loadStoredNotifications();
 }
 
 /**
@@ -210,11 +213,15 @@ function setupEventListeners() {
   // Dropdown de Perfil (Topo Direito)
   const profileTrigger = document.getElementById('user-profile-trigger');
   const profileMenu = document.getElementById('user-dropdown-menu');
+  const notifDropdown = document.getElementById('notifications-dropdown');
+  const helpCard = document.getElementById('help-tooltip-card');
+
   if (profileTrigger && profileMenu) {
     profileTrigger.addEventListener('click', (e) => {
       e.stopPropagation();
       profileMenu.classList.toggle('active');
-      document.getElementById('help-tooltip-card').classList.remove('active');
+      if (helpCard) helpCard.classList.remove('active');
+      if (notifDropdown) notifDropdown.classList.remove('active');
     });
   }
 
@@ -236,14 +243,41 @@ function setupEventListeners() {
     });
   }
 
+  // Sininho de Notificações
+  const notifBtn = document.getElementById('btn-notifications-toggle');
+  if (notifBtn && notifDropdown) {
+    notifBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notifDropdown.classList.toggle('active');
+      if (profileMenu) profileMenu.classList.remove('active');
+      if (helpCard) helpCard.classList.remove('active');
+    });
+  }
+
+  const btnMarkAllRead = document.getElementById('btn-mark-all-read');
+  if (btnMarkAllRead) {
+    btnMarkAllRead.addEventListener('click', (e) => {
+      e.stopPropagation();
+      markAllNotificationsAsRead();
+    });
+  }
+
+  const btnClearNotifs = document.getElementById('btn-clear-notifications');
+  if (btnClearNotifs) {
+    btnClearNotifs.addEventListener('click', (e) => {
+      e.stopPropagation();
+      clearAllNotifications();
+    });
+  }
+
   // Tooltip de Ajuda (?)
   const helpBtn = document.getElementById('btn-help-toggle');
-  const helpCard = document.getElementById('help-tooltip-card');
   if (helpBtn && helpCard) {
     helpBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       helpCard.classList.toggle('active');
       if (profileMenu) profileMenu.classList.remove('active');
+      if (notifDropdown) notifDropdown.classList.remove('active');
     });
   }
 
@@ -251,6 +285,7 @@ function setupEventListeners() {
   document.addEventListener('click', () => {
     if (profileMenu) profileMenu.classList.remove('active');
     if (helpCard) helpCard.classList.remove('active');
+    if (notifDropdown) notifDropdown.classList.remove('active');
   });
 
   // Busca em Tempo Real (Visão Geral e Meus Chamados)
@@ -957,6 +992,14 @@ async function handleCreateTicket(form) {
   state.tickets.unshift(newTicket);
   await SupabaseDB.createTicket(newTicket);
 
+  // Adiciona notificação de novo chamado
+  addNotification({
+    title: 'Novo Chamado Aberto',
+    message: `${ticketId}: ${subjectVal} (${priorityVal})`,
+    type: 'ticket',
+    ticketId: ticketId
+  });
+
   form.reset();
   closeModal('modal-novo-chamado');
   renderTicketsView();
@@ -1034,6 +1077,14 @@ async function handleSaveEditedTicket(form) {
   ticket.closed_at = closedAt;
 
   await SupabaseDB.updateTicket(id, ticket);
+
+  // Notificação de atualização do chamado
+  addNotification({
+    title: 'Chamado Atualizado',
+    message: `${id} agora está com status "${newStatus}"${newAssigned ? ` (Atribuído a ${newAssigned})` : ''}`,
+    type: 'status',
+    ticketId: id
+  });
 
   closeModal('modal-editar-chamado');
   renderTicketsView();
@@ -1490,9 +1541,145 @@ function getStatusClass(st) {
   return 'status-pendente';
 }
 
+/**
+ * Sistema de Notificações
+ */
+function loadStoredNotifications() {
+  try {
+    const saved = localStorage.getItem('nexus_notifications');
+    if (saved) {
+      state.notifications = JSON.parse(saved);
+    } else {
+      // Notificações iniciais demonstrativas
+      state.notifications = [
+        {
+          id: 'notif-1',
+          title: 'Sistema de Notificações Ativo',
+          message: 'Você receberá avisos sobre abertura e atualização de chamados aqui.',
+          type: 'alert',
+          time: new Date().toISOString(),
+          read: false
+        },
+        {
+          id: 'notif-2',
+          title: 'Suporte Técnico Operacional',
+          message: 'Central conectada ao banco de dados Supabase.',
+          type: 'status',
+          time: new Date(Date.now() - 1000 * 60 * 30).toISOString(),
+          read: false
+        }
+      ];
+      saveNotifications();
+    }
+  } catch (e) {
+    state.notifications = [];
+  }
+  renderNotifications();
+}
+
+function saveNotifications() {
+  try {
+    localStorage.setItem('nexus_notifications', JSON.stringify(state.notifications));
+  } catch (e) {
+    console.warn('Erro ao salvar notificações no localStorage', e);
+  }
+}
+
+function addNotification({ title, message, type = 'ticket', ticketId = null }) {
+  const notif = {
+    id: 'notif-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+    title,
+    message,
+    type,
+    ticketId,
+    time: new Date().toISOString(),
+    read: false
+  };
+
+  state.notifications.unshift(notif);
+  if (state.notifications.length > 30) state.notifications.pop();
+  saveNotifications();
+  renderNotifications();
+}
+
+function markAllNotificationsAsRead() {
+  state.notifications.forEach(n => n.read = true);
+  saveNotifications();
+  renderNotifications();
+  showToast('Todas as notificações foram marcadas como lidas.');
+}
+
+function clearAllNotifications() {
+  state.notifications = [];
+  saveNotifications();
+  renderNotifications();
+  showToast('Histórico de notificações limpo.');
+}
+
+window.nexusHandleNotifClick = function(id, ticketId) {
+  const notif = state.notifications.find(n => n.id === id);
+  if (notif) {
+    notif.read = true;
+    saveNotifications();
+    renderNotifications();
+  }
+
+  const notifDropdown = document.getElementById('notifications-dropdown');
+  if (notifDropdown) notifDropdown.classList.remove('active');
+
+  if (ticketId) {
+    nexusEditTicket(ticketId);
+  }
+};
+
+function renderNotifications() {
+  const badge = document.getElementById('notification-badge');
+  const listEl = document.getElementById('notifications-list');
+  const unreadCount = state.notifications.filter(n => !n.read).length;
+
+  if (badge) {
+    if (unreadCount > 0) {
+      badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  if (!listEl) return;
+
+  if (state.notifications.length === 0) {
+    listEl.innerHTML = `
+      <div class="notifications-empty">
+        <span class="material-symbols-outlined" style="font-size: 28px; color: var(--outline);">notifications_off</span>
+        <span>Nenhuma notificação no momento</span>
+      </div>
+    `;
+    return;
+  }
+
+  listEl.innerHTML = state.notifications.map(n => {
+    const icon = n.type === 'status' ? 'sync' : (n.type === 'alert' ? 'notifications_active' : 'confirmation_number');
+    const typeClass = n.type || 'ticket';
+    return `
+      <div class="notification-item ${n.read ? '' : 'unread'}" onclick="window.nexusHandleNotifClick('${n.id}', ${n.ticketId ? `'${n.ticketId}'` : 'null'})">
+        <div class="notif-icon-box ${typeClass}">
+          <span class="material-symbols-outlined" style="font-size: 16px;">${icon}</span>
+        </div>
+        <div class="notif-body">
+          <div class="notif-title">${escapeHtml(n.title)}</div>
+          <div class="notif-msg">${escapeHtml(n.message)}</div>
+          <div class="notif-time">${formatDate(n.time)}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 function escapeHtml(str) {
   if (!str) return '';
   return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
 }
 
 })(); // fim IIFE
+

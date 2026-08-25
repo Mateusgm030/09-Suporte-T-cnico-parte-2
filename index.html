@@ -123,31 +123,64 @@
         </div>
 
         <div class="header-actions">
-          <!-- Botão de Ajuda (?) -->
-          <button id="btn-help-toggle" class="icon-btn" title="Informações de Ajuda">
-            <span class="material-symbols-outlined">help_outline</span>
-          </button>
+          <!-- Botão de Notificações (Sininho) -->
+          <div class="header-action-item">
+            <button id="btn-notifications-toggle" class="icon-btn" title="Notificações" aria-label="Notificações">
+              <span class="material-symbols-outlined">notifications</span>
+              <span id="notification-badge" class="notification-badge hidden">0</span>
+            </button>
 
-          <!-- Card de Tooltip de Ajuda -->
-          <div id="help-tooltip-card" class="help-tooltip-card">
-            <div class="help-title">
-              <span class="material-symbols-outlined" style="color: var(--secondary);">support</span>
-              <span>Central de Ajuda</span>
+            <!-- Dropdown de Notificações -->
+            <div id="notifications-dropdown" class="notifications-dropdown">
+              <div class="notifications-header">
+                <div class="notifications-title">
+                  <span class="material-symbols-outlined" style="color: var(--secondary); font-size: 20px;">notifications_active</span>
+                  <span>Notificações</span>
+                </div>
+                <button id="btn-mark-all-read" class="btn-text-action" title="Marcar todas como lidas">
+                  Marcar como lidas
+                </button>
+              </div>
+
+              <div id="notifications-list" class="notifications-list">
+                <!-- Preenchido dinamicamente via JS -->
+              </div>
+
+              <div class="notifications-footer">
+                <button id="btn-clear-notifications" class="btn-clear-action">
+                  Limpar notificações
+                </button>
+              </div>
             </div>
-            <div id="help-content-text" class="help-row" style="font-weight: 600; color: var(--on-surface);">
-              Suporte Técnico 24h
-            </div>
-            <div id="help-content-email" class="help-row">
-              <span class="material-symbols-outlined" style="font-size: 16px;">mail</span>
-              <span>suporte@nexus.com</span>
-            </div>
-            <div id="help-content-site" class="help-row">
-              <span class="material-symbols-outlined" style="font-size: 16px;">language</span>
-              <a href="#" id="help-link-site" target="_blank" style="color: var(--secondary); font-weight: 600;">nexus.com</a>
-            </div>
-            <div id="help-content-phone" class="help-row">
-              <span class="material-symbols-outlined" style="font-size: 16px;">call</span>
-              <span>(11) 4004-9000</span>
+          </div>
+
+          <!-- Botão de Ajuda (?) -->
+          <div class="header-action-item">
+            <button id="btn-help-toggle" class="icon-btn" title="Informações de Ajuda" aria-label="Ajuda">
+              <span class="material-symbols-outlined">help_outline</span>
+            </button>
+
+            <!-- Card de Tooltip de Ajuda -->
+            <div id="help-tooltip-card" class="help-tooltip-card">
+              <div class="help-title">
+                <span class="material-symbols-outlined" style="color: var(--secondary);">support</span>
+                <span>Central de Ajuda</span>
+              </div>
+              <div id="help-content-text" class="help-row" style="font-weight: 600; color: var(--on-surface);">
+                Suporte Técnico 24h
+              </div>
+              <div id="help-content-email" class="help-row">
+                <span class="material-symbols-outlined" style="font-size: 16px;">mail</span>
+                <span>suporte@nexus.com</span>
+              </div>
+              <div id="help-content-site" class="help-row">
+                <span class="material-symbols-outlined" style="font-size: 16px;">language</span>
+                <a href="#" id="help-link-site" target="_blank" style="color: var(--secondary); font-weight: 600;">nexus.com</a>
+              </div>
+              <div id="help-content-phone" class="help-row">
+                <span class="material-symbols-outlined" style="font-size: 16px;">call</span>
+                <span>(11) 4004-9000</span>
+              </div>
             </div>
           </div>
           

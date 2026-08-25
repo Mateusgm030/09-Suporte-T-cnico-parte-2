@@ -1,6 +1,16 @@
 (function () {
-const SUPABASE_URL = "https://cwgzwzlntaevpjtcrdgy.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3Z3p3emxudGFldnBqdGNyZGd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2MjM5NzcsImV4cCI6MjEwMjE5OTk3N30.2RSnZdPUFyb5lHhjQLGuEdAo2EjEN2_OswvSQzVkdI8";
+// Configuração Dinâmica: Suporta injeção de variáveis em runtime via window.__ENV__ ou localStorage
+const runtimeEnv = (typeof window !== 'undefined' && window.__ENV__) || {};
+let storedConfig = null;
+try {
+  const item = localStorage.getItem('NEXUS_SUPABASE_CONFIG');
+  if (item) storedConfig = JSON.parse(item);
+} catch (e) {
+  // Silent catch
+}
+
+const SUPABASE_URL = (storedConfig && storedConfig.url) || runtimeEnv.SUPABASE_URL || "https://cwgzwzlntaevpjtcrdgy.supabase.co";
+const SUPABASE_KEY = (storedConfig && storedConfig.key) || runtimeEnv.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN3Z3p3emxudGFldnBqdGNyZGd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY2MjM5NzcsImV4cCI6MjEwMjE5OTk3N30.2RSnZdPUFyb5lHhjQLGuEdAo2EjEN2_OswvSQzVkdI8";
 
 const headers = {
   "apikey": SUPABASE_KEY,

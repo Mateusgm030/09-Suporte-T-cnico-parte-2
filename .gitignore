@@ -32,7 +32,7 @@ out/
 .vercel
 .output
 
-# IDEs & Editores
+# IDEs & Editores & Agentes
 .vscode/
 .idea/
 *.suo
@@ -41,6 +41,11 @@ out/
 *.sln
 *.sw?
 .agents/
+.gemini/
+.system_generated/
+
+# Rascunhos & Design Antigo
+old/
 
 # Sistema Operacional
 .DS_Store
