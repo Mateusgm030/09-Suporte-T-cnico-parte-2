@@ -83,21 +83,11 @@ async function loadInitialData() {
  * Verifica sessão do usuário logado
  */
 function checkSession() {
-  const savedUser = localStorage.getItem('nexus_session_user');
-  if (savedUser) {
-    try {
-      const parsed = JSON.parse(savedUser);
-      const matched = state.users.find(u => u.username === parsed.username);
-      if (matched) {
-        state.currentUser = matched;
-        showAppScreen();
-        return;
-      }
-    } catch (e) {
-      console.error('Erro ao ler sessão salva', e);
-    }
-  }
+  // Limpa sessões anteriores para exigir login sempre que a página for carregada/recarregada
+  localStorage.removeItem('nexus_session_user');
+  sessionStorage.removeItem('nexus_session_user');
 
+  // Sempre inicia na Tela de Login
   showLoginScreen();
 }
 
@@ -122,7 +112,7 @@ async function handleLogin(username, password) {
   }
 
   state.currentUser = foundUser;
-  localStorage.setItem('nexus_session_user', JSON.stringify(foundUser));
+  sessionStorage.setItem('nexus_session_user', JSON.stringify(foundUser));
   showAppScreen();
 }
 
@@ -131,6 +121,7 @@ async function handleLogin(username, password) {
  */
 function handleLogout() {
   state.currentUser = null;
+  sessionStorage.removeItem('nexus_session_user');
   localStorage.removeItem('nexus_session_user');
   
   const userInput = document.getElementById('login-username');
